@@ -3420,6 +3420,10 @@ struct ImDrawList
     ImVector<ImU8>          _CallbacksDataBuf;  // [Internal]
     float                   _FringeScale;       // [Internal] anti-alias fringe is scaled by this value, this helps to keep things sharp while zooming at vertex buffer content
     const char*             _OwnerName;         // Pointer to owner window's name for debugging
+    // [Hazel] Where the pixel grid of the window this draws into starts, in ImGui's coordinates: its
+    // viewport's position, which the renderer subtracts on the way to the framebuffer. Text snaps to
+    // whole pixels counted from here, so it's on the window's pixels wherever the window is.
+    ImVec2                  _PixelOrigin;
 
     // If you want to create ImDrawList instances, pass them ImGui::GetDrawListSharedData().
     // (advanced: you may create and use your own ImDrawListSharedData so you can use ImDrawList without ImGui, but that's more involved)

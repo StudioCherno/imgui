@@ -5766,8 +5766,11 @@ begin:
         const float steps = ImMax(ImFloor(size * zoom * steps_per_unit + 0.5f), 4.0f);
         draw_baked = GetFontBakedExact(steps / steps_per_unit, density);
     }
-    float x = zoom != 1.0f ? pos.x : IM_ROUND_TO_PIXEL(pos.x, density);
-    float y = IM_ROUND_TO_PIXEL(pos.y, density);
+    // [Hazel] Whole pixels of the window drawn into, counted from where its framebuffer starts: a
+    // window away from the desktop's origin (a floating viewport) has pixels off the absolute grid.
+    const ImVec2 pixel_origin = draw_list->_PixelOrigin;
+    float x = zoom != 1.0f ? pos.x : IM_ROUND_TO_PIXEL(pos.x - pixel_origin.x, density) + pixel_origin.x;
+    float y = IM_ROUND_TO_PIXEL(pos.y - pixel_origin.y, density) + pixel_origin.y;
     if (y > clip_rect.w)
         return;
 
@@ -5898,13 +5901,13 @@ begin:
             float pen_y = y;
             if (glyph_scale == 1.0f)
             {
-                pen_y = IM_ROUND_TO_PIXEL(y, density);
+                pen_y = IM_ROUND_TO_PIXEL(y - pixel_origin.y, density) + pixel_origin.y;
                 const int positions = ImMax(OwnerAtlas->SubpixelPositions, 1);
                 const float steps_per_unit = density * (float)positions;
-                const float pen_steps = IM_ROUND_TO_PIXEL(x, steps_per_unit) * steps_per_unit;
+                const float pen_steps = IM_ROUND_TO_PIXEL(x - pixel_origin.x, steps_per_unit) * steps_per_unit;
                 const float pen_pixel = ImFloor(pen_steps / (float)positions);
                 const int position = (int)(pen_steps - pen_pixel * (float)positions);
-                pen_x = pen_pixel / density;
+                pen_x = pen_pixel / density + pixel_origin.x;
                 if (position != 0)
                     glyph = draw_baked->FindGlyphAtPosition((ImWchar)c, position);
             }
